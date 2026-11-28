@@ -4,7 +4,7 @@ import * as Sharing from 'expo-sharing';
 import React from 'react';
 import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import { Icone, Simbolo } from '../components/Icone';
-import { BarraFixa, Botao, BotaoIcone, Etiqueta, Exemplo, H1, Tela, Txt, useAviso, useCores } from '../components/ui';
+import { BarraFixa, Botao, BotaoIcone, Cartao, Exemplo, H1, H2, Tela, Txt, useAviso, useCores } from '../components/ui';
 import { DIA, data, numero, reais } from '../lib/format';
 import { ROTULO, condicoesDe, linkZap, mensagem, qtdUn, resumoItens, subtotal, total } from '../lib/orcamento';
 import { htmlDoPdf } from '../lib/pdf';
@@ -98,7 +98,7 @@ function Papel({ o, p }: { o: Orcamento; p: Perfil }) {
   );
 }
 
-export function Detalhe({ o, perfil, recemFeito, voltar, mudarStatus, duplicar, editar, excluir }: {
+export function Detalhe({ o, perfil, recemFeito, voltar, mudarStatus, duplicar, editar, excluir, excluirItem }: {
   o: Orcamento;
   perfil: Perfil;
   recemFeito: boolean;
@@ -107,6 +107,7 @@ export function Detalhe({ o, perfil, recemFeito, voltar, mudarStatus, duplicar, 
   duplicar: () => void;
   editar: () => void;
   excluir: () => void;
+  excluirItem: (idx: number) => void;
 }) {
   const c = useCores();
   const aviso = useAviso();
@@ -199,6 +200,22 @@ export function Detalhe({ o, perfil, recemFeito, voltar, mudarStatus, duplicar, 
       </View>
 
       <Papel o={o} p={perfil} />
+
+      <Cartao style={{ paddingTop: 12, paddingBottom: 6 }}>
+        <H2>Itens</H2>
+        <Txt peq suave>{o.status === 'esperando' ? 'Em andamento: toque na lixeira para excluir.' : 'Orçamento ' + ROTULO[o.status].toLowerCase() + ': os itens não podem ser excluídos.'}</Txt>
+        {o.itens.map((it, i) => (
+          <View key={i + it.nome} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, borderTopWidth: i ? 1 : 0, borderTopColor: c.linha }}>
+            <View style={{ flex: 1 }}>
+              <Txt forte>{it.nome}</Txt>
+              <Txt peq suave num>{qtdUn(it) + ' × ' + reais(it.preco)}</Txt>
+            </View>
+            <View style={{ opacity: o.status === 'esperando' ? 1 : 0.35 }}>
+              <BotaoIcone icone="lixo" size={20} rotulo={'Excluir item ' + it.nome} onPress={() => excluirItem(i)} />
+            </View>
+          </View>
+        ))}
+      </Cartao>
 
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', gap: 10 }}>

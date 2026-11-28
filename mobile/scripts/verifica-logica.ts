@@ -2,7 +2,7 @@
 // Rodar (na pasta mobile): npx -y tsx scripts/verifica-logica.ts
 import { lerBanco } from '../src/lib/banco';
 import { DIA, data, fmtQtd, juntarProfs, lerDinheiro, lerQtd, nomeDoMes, numero, quando, reais, semRS } from '../src/lib/format';
-import { condicoesDe, linkZap, listaDe, mensagem, mesclarLista, novoRascunho, ordenarItens, qtdUn, resumoItens, subtotal, total, bancoVazio, novoCadastro, precisaServico, profCanonica, temServico } from '../src/lib/orcamento';
+import { condicoesDe, linkZap, listaDe, mensagem, mesclarLista, novoRascunho, ordenarItens, qtdUn, resumoItens, subtotal, total, bancoVazio, novoCadastro, precisaServico, profCanonica, temServico, podeExcluirItem, motivoParaNaoExcluir, AVISO_LOCAL } from '../src/lib/orcamento';
 import { seed } from './exemplos';
 import { htmlDoPdf } from '../src/lib/pdf';
 
@@ -70,6 +70,22 @@ igual('grafia de profissão conhecida é padronizada', profCanonica('  eletricis
 const soMaterial = { ...novoRascunho(1), itens: [{ tipo: 'material' as const, nome: 'Cabo', qtd: 1, preco: 100 }] };
 check('orçamento vazio ou só com material não pode ser gerado', !temServico(novoRascunho(1)) && !temServico(soMaterial));
 check('com serviço pode', temServico(sujo.orcamentos[0]));
+
+console.log('== Excluir item e numeração');
+const doisServ = { ...novoRascunho(1), itens: [{ tipo: 'servico' as const, nome: 'A', qtd: 1, preco: 100 }, { tipo: 'servico' as const, nome: 'B', qtd: 1, preco: 200 }, { tipo: 'material' as const, nome: 'M', qtd: 1, preco: 50 }] };
+check('em andamento pode excluir serviço e material', motivoParaNaoExcluir(doisServ, 0) === null && motivoParaNaoExcluir(doisServ, 2) === null);
+for (const s of ['aprovado', 'recusado'] as const) {
+  const o = { ...doisServ, status: s };
+  check(s + ': não exclui e explica o motivo', [0, 1, 2].every((i) => !!motivoParaNaoExcluir(o, i)?.includes(s)));
+  check(s + ': na edição, item já salvo fica travado', !podeExcluirItem(o, doisServ.itens[0]));
+  check(s + ': na edição, item recém-colocado ainda sai', podeExcluirItem(o, { tipo: 'servico', nome: 'Novo', qtd: 1, preco: 1 }));
+}
+check('orçamento novo: pode excluir', podeExcluirItem(undefined, doisServ.itens[0]));
+check('único serviço não sai', !!motivoParaNaoExcluir({ ...doisServ, itens: [doisServ.itens[0], doisServ.itens[2]] }, 0));
+check('índice inexistente não quebra', !!motivoParaNaoExcluir(doisServ, 9));
+check('aparelho novo: primeiro orçamento é o nº 0001', numero(novoRascunho(novoCadastro(lerBanco(null), ['Pintor']).proxNum).num) === '0001');
+check('depois de apagar tudo volta ao nº 1', bancoVazio().proxNum === 1);
+check('aviso de dados no celular', AVISO_LOCAL.includes('somente neste celular'));
 
 console.log('== Texto do WhatsApp');
 const msg = mensagem(o15, b.perfil);

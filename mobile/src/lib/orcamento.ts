@@ -84,6 +84,32 @@ export function temServico(o: Orcamento): boolean {
   return o.itens.some((i) => i.tipo === 'servico');
 }
 
+/** Frase discreta do topo: deixa claro que não existe cópia dos dados fora do aparelho. */
+export const AVISO_LOCAL = 'Seus dados ficam salvos somente neste celular.';
+
+const mesmoItem = (a: Item, b: Item) => a.tipo === b.tipo && a.nome === b.nome && a.catId === b.catId;
+
+/**
+ * Item só pode ser excluído com o orçamento em andamento (Esperando). Em um aprovado ou recusado,
+ * o que já estava salvo fica; o que foi colocado agora, durante a edição, ainda pode sair.
+ */
+export function podeExcluirItem(salvo: Orcamento | undefined, item: Item): boolean {
+  return !salvo || salvo.status === 'esperando' || !salvo.itens.some((i) => mesmoItem(i, item));
+}
+
+export function avisoItemTravado(s: Status): string {
+  return 'Orçamento ' + ROTULO[s].toLowerCase() + ': não dá para excluir item. Só com a situação Esperando.';
+}
+
+/** Excluir um item direto do orçamento salvo. Devolve o motivo quando não pode. */
+export function motivoParaNaoExcluir(o: Orcamento, idx: number): string | null {
+  const item = o.itens[idx];
+  if (!item) return 'Item não encontrado';
+  if (o.status !== 'esperando') return avisoItemTravado(o.status);
+  if (item.tipo === 'servico' && o.itens.filter((i) => i.tipo === 'servico').length === 1) return 'É o único serviço: o orçamento precisa de pelo menos um';
+  return null;
+}
+
 export function novoRascunho(proxNum: number): Orcamento {
   return { id: uid(), num: proxNum, cliente: '', tel: '', criadoEm: Date.now(), status: 'esperando', validade: 15, desconto: 0, condicoes: null, itens: [] };
 }

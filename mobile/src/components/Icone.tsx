@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type NomeIcone = 'voltar' | 'fechar' | 'mais' | 'casa' | 'raio' | 'pessoa' | 'busca' | 'zap' | 'copiar' | 'lapis' | 'lixo' | 'doc' | 'ok';
+export type NomeIcone = 'voltar' | 'fechar' | 'mais' | 'casa' | 'raio' | 'pessoa' | 'busca' | 'zap' | 'copiar' | 'lapis' | 'lixo' | 'doc' | 'ok' | 'cadeado';
 
 /** Ícones de traço do protótipo (24×24, traço 2.2, pontas arredondadas). */
 export function Icone({ nome, size = 24, color }: { nome: NomeIcone; size?: number; color: string }) {
@@ -20,6 +20,7 @@ export function Icone({ nome, size = 24, color }: { nome: NomeIcone; size?: numb
     case 'copiar': corpo = (<><Rect x={8} y={8} width={12} height={12} rx={2} {...p} /><Path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" {...p} /></>); break;
     case 'lapis': corpo = <Path d="M4 20h4L19 9l-4-4L4 16z" {...p} />; break;
     case 'lixo': corpo = <Path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" {...p} />; break;
+    case 'cadeado': corpo = (<><Rect x={5} y={11} width={14} height={10} rx={2} {...p} /><Path d="M8 11V8a4 4 0 0 1 8 0v3" {...p} /></>); break;
     case 'doc': corpo = (<><Path d="M6 3h9l4 4v14H6z" {...p} /><Path d="M14 3v5h5" {...p} /></>); break;
   }
   return (

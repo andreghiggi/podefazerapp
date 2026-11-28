@@ -11,7 +11,7 @@ import { BackHandler, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AvisoProvider, DadosDialogo, Dialogo, TemaProvider, useAviso, useCores } from './src/components/ui';
 import { juntarProfs, lerDinheiro, uid } from './src/lib/format';
-import { ROTULO, mesclarLista, novoCadastro, novoRascunho, ordenarItens, precisaServico, profCanonica, temServico } from './src/lib/orcamento';
+import { ROTULO, mesclarLista, motivoParaNaoExcluir, novoCadastro, novoRascunho, ordenarItens, precisaServico, profCanonica, temServico } from './src/lib/orcamento';
 import { BoasVindas } from './src/screens/BoasVindas';
 import { Detalhe } from './src/screens/Detalhe';
 import { Editor } from './src/screens/Editor';
@@ -110,6 +110,26 @@ function Raiz() {
         mudar((b) => ({ ...b, orcamentos: b.orcamentos.filter((o) => o.id !== id) }));
         ir('inicio');
         aviso('Orçamento excluído');
+      },
+    });
+  };
+
+  const excluirItem = (idx: number) => {
+    if (!aberto) return;
+    const motivo = motivoParaNaoExcluir(aberto, idx);
+    if (motivo) {
+      aviso(motivo);
+      return;
+    }
+    const id = aberto.id;
+    setDialogo({
+      titulo: 'Excluir este item?',
+      texto: aberto.itens[idx].nome + ' sai do orçamento e o total é recalculado.',
+      sim: 'Excluir',
+      fazer: () => {
+        mudar((b) => ({ ...b, orcamentos: b.orcamentos.map((o) => (o.id === id ? { ...o, itens: o.itens.filter((_, i) => i !== idx) } : o)) }));
+        setRecemFeito(false);
+        aviso('Item excluído');
       },
     });
   };
@@ -224,7 +244,7 @@ function Raiz() {
       <Editor db={db} mudar={mudar} rascunho={rascunho} setRascunho={atualizaRascunho} editando={db.orcamentos.some((o) => o.id === rascunho.id)} cancelar={cancelar} gerar={gerar} />
     );
   } else if (tela === 'detalhe' && aberto) {
-    conteudo = <Detalhe o={aberto} perfil={db.perfil} recemFeito={recemFeito} voltar={() => ir('inicio')} mudarStatus={mudarStatus} duplicar={duplicar} editar={editar} excluir={excluir} />;
+    conteudo = <Detalhe o={aberto} perfil={db.perfil} recemFeito={recemFeito} voltar={() => ir('inicio')} mudarStatus={mudarStatus} duplicar={duplicar} editar={editar} excluir={excluir} excluirItem={excluirItem} />;
   } else if (tela === 'servicos') {
     conteudo = <Servicos db={db} mudar={mudar} ir={ir} />;
   } else if (tela === 'perfil') {

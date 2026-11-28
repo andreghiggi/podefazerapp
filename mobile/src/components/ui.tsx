@@ -39,7 +39,8 @@ export function AvisoProvider({ children }: { children: React.ReactNode }) {
   const mostrar = useCallback((m: string) => {
     setMsg(m);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMsg(null), 2400);
+    // frase longa fica mais tempo na tela
+    timer.current = setTimeout(() => setMsg(null), Math.max(2400, m.length * 60));
   }, []);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   return (

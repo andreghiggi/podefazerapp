@@ -26,7 +26,7 @@ npx expo start          # abra no celular com o app Expo Go, ou: npm run web
 
 ```bash
 npx tsc --noEmit                       # tipos
-npx -y tsx scripts/verifica-logica.ts  # 64 conferências: valores, totais, texto do WhatsApp, banco, PDF
+npx -y tsx scripts/verifica-logica.ts  # 87 conferências: valores, totais, excluir item, numeração, texto do WhatsApp, banco, PDF
 ```
 
 ## Gerar o app Android

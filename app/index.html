@@ -201,6 +201,10 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
 .dialogo { position: fixed; inset: 0; z-index: 50; background: var(--veu); display: flex; align-items: center; justify-content: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
 .dialogo > div { background: var(--superficie); border-radius: var(--raio-lg); padding: 20px; max-width: 380px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .aviso { position: fixed; left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 60; background: var(--ink); color: var(--reboco); padding: 12px 18px; border-radius: var(--raio-md); font-weight: 600; font-size: 15px; max-width: calc(100% - 32px); text-align: center; }
+.aviso-local { display: flex; align-items: center; gap: 6px; margin-top: -14px; font-size: 11px; line-height: 15px; color: var(--ink-suave); }
+.icone-btn.travado { opacity: 0.35; }
+.item-salvo { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--linha); }
+.item-salvo > div { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .nota { font-size: 13px; line-height: 18px; color: var(--ink-suave); background: var(--superficie); border: 1px dashed var(--linha-forte); border-radius: var(--raio-md); padding: 10px 12px; }
 .serv-edit { display: grid; grid-template-columns: minmax(0, 1fr) 104px 44px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha); }
 .serv-edit input { min-height: 46px; padding: 0 10px; border: 1px solid var(--linha-forte); border-radius: var(--raio-sm); background: var(--superficie); font-size: 15px; width: 100%; }
@@ -230,7 +234,8 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
     zap: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 9.5c.3 2.5 2.5 4.7 5 5"/>',
     copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     lapis: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', lixo: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-    doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'
+    doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
+    cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
   };
 
   // ---------- dados ----------
@@ -325,8 +330,15 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
     var el = document.getElementById("aviso");
     if (!el) { el = document.createElement("div"); el.id = "aviso"; el.className = "aviso"; el.setAttribute("role", "status"); document.body.appendChild(el); }
     el.textContent = msg; el.hidden = false;
-    clearTimeout(avisoTimer); avisoTimer = setTimeout(function () { el.hidden = true; }, 2400);
+    clearTimeout(avisoTimer); avisoTimer = setTimeout(function () { el.hidden = true; }, Math.max(2400, msg.length * 60));
   }
+
+  // ---------- excluir item: só com o orçamento em andamento ----------
+  function orcSalvo(id) { return db.orcamentos.filter(function (o) { return o.id === id; })[0]; }
+  function podeExcluirItem(salvo, item) {
+    return !salvo || salvo.status === "esperando" || !salvo.itens.some(function (i) { return i.tipo === item.tipo && i.nome === item.nome && i.catId === item.catId; });
+  }
+  function avisoItemTravado(st) { return "Orçamento " + ROTULO[st].toLowerCase() + ": não dá para excluir item. Só com a situação Esperando."; }
 
   // ---------- telas ----------
   function navInferior(atual) {
@@ -346,6 +358,7 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
     var temExemplo = db.orcamentos.some(function (o) { return o.exemplo; });
 
     var html = '<header class="topo"><span class="marca">' + SIMBOLO + 'Pode Fazer</span></header>' +
+      '<p class="aviso-local">' + ico(I.cadeado, 13) + "Seus dados ficam salvos somente neste celular.</p>" +
       '<section style="display:flex;flex-direction:column;gap:4px"><h1>' + saud + (primeiro ? ", " + esc(primeiro) : "") + '</h1><p class="suave">Qual serviço vamos orçar hoje?</p></section>' +
       '<button class="btn btn-principal btn-grande" data-acao="novo">' + ico(I.mais) + "Novo orçamento</button>" +
       '<section class="cartao resumo" aria-label="Resumo do mês"><div><span class="peq suave">Feitos em ' + nomeMes + '</span><strong class="num">' + doMes.length + '</strong></div><div><span class="peq suave">Fechados</span><strong class="num">' + reais(fechado).replace(",00", "") + "</strong></div></section>";
@@ -367,8 +380,9 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
     return s && s.preco !== it.preco ? '<button class="btn-texto peq" style="min-height:36px;padding:4px 0" data-acao="usar-preco" data-idx="' + idx + '">Usar ' + reais(it.preco) + " sempre para este serviço</button>" : "";
   }
   function linhaItem(it, idx) {
+    var livre = podeExcluirItem(orcSalvo(ui.rascunho.id), it);
     var dica = '<div id="dica-' + idx + '">' + dicaPreco(it, idx) + "</div>";
-    return '<div class="linha-item"><div class="cab"><span>' + esc(it.nome) + '</span><button class="icone-btn" data-acao="tirar-item" data-idx="' + idx + '" aria-label="Tirar ' + esc(it.nome) + '">' + ico(I.fechar, 20) + "</button></div>" +
+    return '<div class="linha-item"><div class="cab"><span>' + esc(it.nome) + '</span><button class="icone-btn' + (livre ? "" : " travado") + '" data-acao="tirar-item" data-idx="' + idx + '" aria-label="Excluir ' + esc(it.nome) + '">' + ico(I.lixo, 20) + "</button></div>" +
       '<div class="controles"><span class="passo"><button data-acao="qtd" data-idx="' + idx + '" data-d="-1" aria-label="Diminuir quantidade">−</button><input class="num qtd" inputmode="decimal" id="qtd-' + idx + '" data-campo="qtd-item" data-idx="' + idx + '" value="' + fmtQtd(it.qtd) + '" aria-label="Quantidade de ' + esc(it.nome) + '"><button class="mais" data-acao="qtd" data-idx="' + idx + '" data-d="1" aria-label="Aumentar quantidade">+</button>' + (it.un ? '<span class="peq suave">' + esc(it.un) + "</span>" : "") + "</span>" +
       '<label class="preco-mini"><span>× R$</span><input class="num" inputmode="decimal" id="preco-' + idx + '" data-campo="preco-item" data-idx="' + idx + '" value="' + semRS(it.preco) + '" aria-label="Preço de ' + esc(it.nome) + '"></label>' +
       '<span class="total-linha num" id="tl-' + idx + '">' + reais(it.qtd * it.preco) + "</span></div>" + dica + "</div>";
@@ -379,6 +393,7 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
     var serv = [], mat = [];
     r.itens.forEach(function (it, i) { (it.tipo === "servico" ? serv : mat).push(linhaItem(it, i)); });
     return '<header class="titulo-tela"><button class="icone-btn" data-acao="cancelar" aria-label="Voltar">' + ico(I.voltar) + "</button><div><h1 style=\"font-size:22px;line-height:26px\">" + (editando ? "Editar orçamento" : "Novo orçamento") + '</h1><span class="peq suave">Nº ' + numero(r.num) + " · " + data(r.criadoEm) + "</span></div></header>" +
+      (editando && orcSalvo(r.id).status !== "esperando" ? '<p class="nota">Orçamento ' + ROTULO[orcSalvo(r.id).status].toLowerCase() + ": os itens dele não podem ser excluídos. Para excluir, mude a situação para Esperando.</p>" : "") +
       '<div class="grade-2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div class="campo"><label for="cliente">Cliente</label><input class="entrada" id="cliente" data-campo="cliente" autocomplete="off" placeholder="Nome do cliente" value="' + esc(r.cliente) + '"></div>' +
       '<div class="campo"><label for="tel">WhatsApp</label><input class="entrada" id="tel" data-campo="tel" inputmode="tel" placeholder="(00) 00000-0000" value="' + esc(r.tel) + '"></div></div>' +
       '<section class="cartao secao"><h2>Serviços</h2>' + (serv.length ? serv.join("") : '<p class="vazio">Escolha os serviços da sua lista. O preço já vem preenchido.</p>') +
@@ -439,6 +454,11 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
     html += '<section style="display:flex;flex-direction:column;gap:8px"><span class="peq forte suave">Situação</span><div class="escolha-status" role="group" aria-label="Situação do orçamento">' +
       ["esperando", "aprovado", "recusado"].map(function (s) { return '<button class="st-' + s + '" data-acao="status" data-valor="' + s + '" aria-pressed="' + (o.status === s) + '">' + ROTULO[s] + "</button>"; }).join("") + "</div></section>";
     html += documento(o);
+    var livreDet = o.status === "esperando";
+    html += '<section class="cartao" style="padding-top:12px;padding-bottom:6px"><h2>Itens</h2><p class="peq suave">' + (livreDet ? "Em andamento: toque na lixeira para excluir." : "Orçamento " + ROTULO[o.status].toLowerCase() + ": os itens não podem ser excluídos.") + "</p>" +
+      o.itens.map(function (it, i) {
+        return '<div class="item-salvo"><div><span class="forte">' + esc(it.nome) + '</span><span class="peq suave num">' + esc(qtdUn(it)) + " × " + reais(it.preco) + '</span></div><button class="icone-btn' + (livreDet ? "" : " travado") + '" data-acao="excluir-item" data-idx="' + i + '" aria-label="Excluir item ' + esc(it.nome) + '">' + ico(I.lixo, 20) + "</button></div>";
+      }).join("") + "</section>";
     html += '<div class="linha-btns"><button class="btn btn-contorno" data-acao="duplicar">' + ico(I.copiar, 20) + 'Duplicar</button><button class="btn btn-contorno" data-acao="editar">' + ico(I.lapis, 20) + "Editar</button></div>" +
       '<div class="linha-btns"><button class="btn btn-contorno" data-acao="copiar-msg">' + ico(I.doc, 20) + 'Copiar texto</button><button class="btn btn-perigo" data-acao="excluir">' + ico(I.lixo, 20) + "Excluir</button></div>";
     html += '<div class="barra"><div class="barra-dentro"><a class="btn btn-verde largura" href="' + esc(linkZap(o)) + '" target="_blank" rel="noopener" data-acao="zap">' + ico(I.zap) + "Enviar no WhatsApp</a>" +
@@ -557,11 +577,19 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
       var s = db.catalogo.filter(function (x) { return x.id === alvo.getAttribute("data-id"); })[0], d = +alvo.getAttribute("data-d"), idx = -1;
       r.itens.forEach(function (it, i) { if (it.catId === s.id) idx = i; });
       if (idx < 0 && d > 0) r.itens.push({ tipo: "servico", catId: s.id, nome: s.nome, qtd: 1, preco: s.preco, un: s.un || "" });
-      else if (idx >= 0) { r.itens[idx].qtd += d; if (r.itens[idx].qtd <= 0) r.itens.splice(idx, 1); }
+      else if (idx >= 0) {
+        var sv2 = orcSalvo(r.id);
+        if (r.itens[idx].qtd + d <= 0 && !podeExcluirItem(sv2, r.itens[idx])) { aviso(avisoItemTravado(sv2.status)); return; }
+        r.itens[idx].qtd += d; if (r.itens[idx].qtd <= 0) r.itens.splice(idx, 1);
+      }
       ordenarItens(r); render();
     }
     else if (a === "qtd") { var it = r.itens[+alvo.getAttribute("data-idx")]; it.qtd = Math.max(1, it.qtd + (+alvo.getAttribute("data-d"))); render(); }
-    else if (a === "tirar-item") { r.itens.splice(+alvo.getAttribute("data-idx"), 1); render(); }
+    else if (a === "tirar-item") {
+      var ti = +alvo.getAttribute("data-idx"), sv = orcSalvo(r.id);
+      if (!podeExcluirItem(sv, r.itens[ti])) { aviso(avisoItemTravado(sv.status)); return; }
+      r.itens.splice(ti, 1); render();
+    }
     else if (a === "add-material") {
       var n = document.getElementById("mat-nome"), q = document.getElementById("mat-qtd"), p = document.getElementById("mat-preco");
       if (!n.value.trim()) { aviso("Escreva o nome do material"); n.focus(); return; }
@@ -589,8 +617,16 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
     }
     else if (a === "pdf") { gerarPDF(aberto()); }
     else if (a === "excluir") { ui.dialogo = { titulo: "Excluir este orçamento?", texto: "Ele some da lista e não dá para recuperar.", sim: "Excluir", fazer: function () { db.orcamentos = db.orcamentos.filter(function (o) { return o.id !== ui.abertoId; }); salvar(); ui.tela = "inicio"; aviso("Orçamento excluído"); } }; render(); }
+    else if (a === "excluir-item") {
+      var oi = aberto(), ei = +alvo.getAttribute("data-idx"), item = oi.itens[ei];
+      if (oi.status !== "esperando") { aviso(avisoItemTravado(oi.status)); return; }
+      if (item.tipo === "servico" && oi.itens.filter(function (i) { return i.tipo === "servico"; }).length === 1) { aviso("É o único serviço: o orçamento precisa de pelo menos um"); return; }
+      ui.dialogo = { titulo: "Excluir este item?", texto: item.nome + " sai do orçamento e o total é recalculado.", sim: "Excluir",
+        fazer: function () { oi.itens.splice(ei, 1); ui.recemFeito = false; salvar(); aviso("Item excluído"); } };
+      render();
+    }
     else if (a === "dlg-nao") { ui.dialogo = null; render(); }
-    else if (a === "dlg-sim") { var f = ui.dialogo.fazer; ui.dialogo = null; f(); render(); window.scrollTo(0, 0); }
+    else if (a === "dlg-sim") { var f = ui.dialogo.fazer; ui.dialogo = null; var y = window.scrollY, tela = ui.tela; f(); render(); window.scrollTo(0, ui.tela === tela && tela === "detalhe" ? y : 0); }
     else if (a === "cat-add") {
       var nn2 = document.getElementById("ns-nome"), np = document.getElementById("ns-preco");
       if (!nn2.value.trim()) { aviso("Escreva o nome do serviço"); nn2.focus(); return; }

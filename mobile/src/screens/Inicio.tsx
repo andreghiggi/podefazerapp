@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Icone, Simbolo } from '../components/Icone';
 import { Botao, Cartao, Chip, Etiqueta, H1, H2, NavInferior, Tela, Topo, Txt, useCores } from '../components/ui';
 import { nomeDoMes, quando, reais } from '../lib/format';
-import { resumoItens, total } from '../lib/orcamento';
+import { AVISO_LOCAL, resumoItens, total } from '../lib/orcamento';
 import { FONTE } from '../theme';
 import { Banco } from '../types';
 
@@ -41,6 +41,11 @@ export function Inicio({ db, filtro, setFiltro, ir, novo, abrir }: {
           <Text style={{ fontFamily: FONTE.display800, fontSize: 20, letterSpacing: -0.3, color: c.ink }}>Pode Fazer</Text>
         </View>
       </Topo>
+
+      <View accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -12 }}>
+        <Icone nome="cadeado" size={13} color={c.inkSuave} />
+        <Txt suave style={{ fontSize: 11, lineHeight: 15, flexShrink: 1 }}>{AVISO_LOCAL}</Txt>
+      </View>
 
       <View style={{ gap: 4 }}>
         <H1>{saud + (primeiro ? ', ' + primeiro : '')}</H1>

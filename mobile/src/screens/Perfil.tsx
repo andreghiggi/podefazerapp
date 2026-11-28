@@ -79,7 +79,7 @@ export function Perfil({ db, setPerfil, ir, addProf, zerar }: {
         <Entrada accessibilityLabel="Condições padrão" multiline value={p.condicoes} onChangeText={(t) => setPerfil({ condicoes: t })} />
       </Campo>
 
-      <Nota>Tudo fica guardado só neste aparelho. Esta versão ainda não tem backup na nuvem: se trocar de celular, os orçamentos não vão junto.</Nota>
+      <Nota>Tudo fica guardado só neste aparelho. Esta versão ainda não tem backup na nuvem: se apagar o app ou trocar de celular, os orçamentos não vão junto.</Nota>
 
       <Botao variante="perigo" largura onPress={zerar}>Apagar tudo</Botao>
     </Tela>

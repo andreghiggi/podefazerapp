@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Icone } from '../components/Icone';
-import { Botao, BotaoIcone, BotaoTexto, BarraFixa, Campo, Cartao, Chip, Entrada, EntradaDinheiro, EntradaInteiro, EntradaQtd, Folha, H1, H2, Passo, Tela, Txt, useAviso, useCores } from '../components/ui';
+import { Botao, BotaoIcone, BotaoTexto, BarraFixa, Campo, Cartao, Chip, Entrada, EntradaDinheiro, EntradaInteiro, EntradaQtd, Folha, H1, H2, Nota, Passo, Tela, Txt, useAviso, useCores } from '../components/ui';
 import { DIA, data, fmtQtd, lerDinheiro, numero, reais, semRS, uid } from '../lib/format';
-import { ordenarItens, temServico, total } from '../lib/orcamento';
+import { ROTULO, avisoItemTravado, ordenarItens, podeExcluirItem, temServico, total } from '../lib/orcamento';
 import { FONTE, RAIO } from '../theme';
 import { Banco, Item, Orcamento } from '../types';
 
@@ -34,7 +34,13 @@ export function Editor({ db, mudar, rascunho, setRascunho, editando, cancelar, g
   const mat = itensComIdx.filter((x) => x.it.tipo === 'material');
 
   const setItem = (idx: number, p: Partial<Item>) => setRascunho((x) => ({ ...x, itens: x.itens.map((it, i) => (i === idx ? { ...it, ...p } : it)) }));
-  const tirarItem = (idx: number) => setRascunho((x) => ({ ...x, itens: x.itens.filter((_, i) => i !== idx) }));
+  // a situação que vale é a do orçamento já salvo
+  const salvo = db.orcamentos.find((o) => o.id === r.id);
+  const travado = !!salvo && salvo.status !== 'esperando';
+  const tirarItem = (idx: number) => {
+    if (!podeExcluirItem(salvo, r.itens[idx])) { aviso(avisoItemTravado(salvo!.status)); return; }
+    setRascunho((x) => ({ ...x, itens: x.itens.filter((_, i) => i !== idx) }));
+  };
   const mudarQtd = (idx: number, d: number) => setItem(idx, { qtd: Math.max(1, r.itens[idx].qtd + d) });
 
   const addMaterial = () => {
@@ -68,7 +74,9 @@ export function Editor({ db, mudar, rascunho, setRascunho, editando, cancelar, g
       <View key={i + it.nome} style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.linha, gap: 8 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
           <Txt forte style={{ flex: 1 }}>{it.nome}</Txt>
-          <BotaoIcone icone="fechar" size={20} rotulo={'Tirar ' + it.nome} onPress={() => tirarItem(i)} />
+          <View style={{ opacity: podeExcluirItem(salvo, it) ? 1 : 0.35 }}>
+            <BotaoIcone icone="lixo" size={20} rotulo={'Excluir ' + it.nome} onPress={() => tirarItem(i)} />
+          </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <Passo rotuloMenos="Diminuir quantidade" rotuloMais="Aumentar quantidade" onMenos={() => mudarQtd(i, -1)} onMais={() => mudarQtd(i, 1)}>
@@ -118,6 +126,8 @@ export function Editor({ db, mudar, rascunho, setRascunho, editando, cancelar, g
             <Txt peq suave>{'Nº ' + numero(r.num) + ' · ' + data(r.criadoEm)}</Txt>
           </View>
         </View>
+
+        {travado ? <Nota>{'Orçamento ' + ROTULO[salvo!.status].toLowerCase() + ': os itens dele não podem ser excluídos. Para excluir, mude a situação para Esperando.'}</Nota> : null}
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Campo rotulo="Cliente" style={{ flex: 1.4 }}>
@@ -170,12 +180,18 @@ export function Editor({ db, mudar, rascunho, setRascunho, editando, cancelar, g
         </Campo>
       </Tela>
 
-      <FolhaCatalogo aberta={folha} fechar={() => setFolha(false)} db={db} mudar={mudar} rascunho={r} setRascunho={setRascunho} noOrc={noOrc} />
+      <FolhaCatalogo aberta={folha} fechar={() => setFolha(false)} db={db} mudar={mudar} rascunho={r} setRascunho={setRascunho} noOrc={noOrc} salvo={salvo} />
     </>
   );
 }
 
-function FolhaCatalogo({ aberta, fechar, db, mudar, rascunho: r, setRascunho, noOrc }: {
+/** Entrega o aviso de dentro da folha: o da tela de trás fica escondido atrás dela. */
+function PonteDoAviso({ destino }: { destino: React.MutableRefObject<(m: string) => void> }) {
+  destino.current = useAviso();
+  return null;
+}
+
+function FolhaCatalogo({ aberta, fechar, db, mudar, rascunho: r, setRascunho, noOrc, salvo }: {
   aberta: boolean;
   fechar: () => void;
   db: Banco;
@@ -183,9 +199,11 @@ function FolhaCatalogo({ aberta, fechar, db, mudar, rascunho: r, setRascunho, no
   rascunho: Orcamento;
   setRascunho: (fn: (r: Orcamento) => Orcamento) => void;
   noOrc: number;
+  salvo: Orcamento | undefined;
 }) {
   const c = useCores();
-  const aviso = useAviso();
+  const avisoDaFolha = useRef<(m: string) => void>(() => {});
+  const aviso = (m: string) => avisoDaFolha.current(m);
   const [busca, setBusca] = useState('');
   const [catFiltro, setCatFiltro] = useState('Todos');
   const [csNome, setCsNome] = useState('');
@@ -199,6 +217,9 @@ function FolhaCatalogo({ aberta, fechar, db, mudar, rascunho: r, setRascunho, no
   const catQtd = (id: string, d: number) => {
     const s = db.catalogo.find((x) => x.id === id);
     if (!s) return;
+    // chegar a zero é excluir o item
+    const noRascunho = r.itens.find((it) => it.catId === id);
+    if (noRascunho && noRascunho.qtd + d <= 0 && !podeExcluirItem(salvo, noRascunho)) { aviso(avisoItemTravado(salvo!.status)); return; }
     setRascunho((x) => {
       const idx = x.itens.findIndex((it) => it.catId === id);
       let itens = x.itens;
@@ -227,6 +248,7 @@ function FolhaCatalogo({ aberta, fechar, db, mudar, rascunho: r, setRascunho, no
       onFechar={fechar}
       rodape={<Botao largura onPress={fechar}>{'Pronto' + (noOrc ? ' · ' + noOrc + (noOrc === 1 ? ' serviço' : ' serviços') : '')}</Botao>}
     >
+      <PonteDoAviso destino={avisoDaFolha} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
         <Text accessibilityRole="header" style={{ fontFamily: FONTE.display800, fontSize: 20, color: c.ink }}>Adicionar serviço</Text>
         <BotaoIcone icone="fechar" rotulo="Fechar" onPress={fechar} />
