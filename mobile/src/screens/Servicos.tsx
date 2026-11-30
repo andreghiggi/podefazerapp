@@ -45,7 +45,7 @@ export function Servicos({ db, mudar, ir }: { db: Banco; mudar: (fn: (b: Banco) 
             <View key={s.id}>
               {cab}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.linha }}>
-                <Entrada value={s.nome} onChangeText={(t) => editar(s.id, { nome: t })} accessibilityLabel="Nome do serviço" style={{ flex: 1, minHeight: 42, paddingHorizontal: 10, fontSize: 14 }} />
+                <Entrada value={s.nome} onChangeText={(t) => editar(s.id, { nome: t.replace(/\n/g, ' ') })} accessibilityLabel="Nome do serviço" multiline submitBehavior="blurAndSubmit" style={{ flex: 1, minHeight: 42, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, lineHeight: undefined, textAlignVertical: 'center' }} />
                 <View style={{ width: 104 }}>
                   <EntradaDinheiro centavos={s.preco} rotulo={'Preço de ' + s.nome} onChange={(p) => editar(s.id, { preco: p })} style={{ minHeight: 42, paddingHorizontal: 10, fontSize: 14 }} />
                 </View>

@@ -55,11 +55,11 @@ export function Inicio({ db, filtro, setFiltro, ir, novo, abrir }: {
       <Botao grande largura icone="mais" onPress={novo}>Novo orçamento</Botao>
 
       <Cartao style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1 }} accessible accessibilityLabel="Resumo do mês">
+        <View style={{ flex: 1, justifyContent: 'space-between' }} accessible accessibilityLabel="Resumo do mês">
           <Txt peq suave>{'Feitos em ' + nomeDoMes()}</Txt>
           <Text style={{ fontFamily: FONTE.display800, fontSize: 23, lineHeight: 27, color: c.ink, fontVariant: ['tabular-nums'] }}>{doMes.length}</Text>
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, justifyContent: 'space-between' }}>
           <Txt peq suave>Fechados</Txt>
           <Text style={{ fontFamily: FONTE.display800, fontSize: 23, lineHeight: 27, color: c.ink, fontVariant: ['tabular-nums'] }}>{reais(fechado).replace(',00', '')}</Text>
         </View>

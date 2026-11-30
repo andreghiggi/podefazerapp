@@ -131,7 +131,7 @@ export function NavInferior({ atual, ir }: { atual: 'inicio' | 'servicos' | 'per
     return (
       <Pressable key={t} onPress={() => ir(t)} accessibilityRole="button" accessibilityState={{ selected: ativo }} style={{ flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
         <Icone nome={icone} color={ativo ? c.ink : c.inkSuave} />
-        <Text style={{ fontFamily: ativo ? FONTE.sans700 : FONTE.sans500, fontSize: 12, color: ativo ? c.ink : c.inkSuave }}>{nome}</Text>
+        <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ fontFamily: ativo ? FONTE.sans700 : FONTE.sans500, fontSize: 12, color: ativo ? c.ink : c.inkSuave }}>{nome}</Text>
       </Pressable>
     );
   };
@@ -349,7 +349,8 @@ export function EntradaQtd({ qtd, onChange, rotulo }: { qtd: number; onChange: (
       onFocus={() => { foco.current = true; }}
       onChangeText={(t) => { setTxt(t); onChange(lerQtd(t)); }}
       onBlur={() => { foco.current = false; setTxt(fmtQtd(lerQtd(txt))); }}
-      style={{ width: 52, height: 40, textAlign: 'center', fontFamily: FONTE.sans700, fontSize: 14, color: c.ink, borderWidth: 1, borderColor: c.linhaForte, borderRadius: RAIO.sm, backgroundColor: c.superficie, paddingHorizontal: 4, fontVariant: ['tabular-nums'] }}
+      maxFontSizeMultiplier={1.3}
+      style={{ width: 56, minHeight: 40, paddingVertical: 0, textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false, fontFamily: FONTE.sans700, fontSize: 14, color: c.ink, borderWidth: 1, borderColor: c.linhaForte, borderRadius: RAIO.sm, backgroundColor: c.superficie, paddingHorizontal: 4, fontVariant: ['tabular-nums'] }}
     />
   );
 }

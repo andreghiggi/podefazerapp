@@ -40,14 +40,12 @@ export function Perfil({ db, setPerfil, ir, addProf, zerar }: {
         <Entrada accessibilityLabel="E-mail" value={p.email ?? ''} onChangeText={(t) => setPerfil({ email: t })} keyboardType="email-address" autoCapitalize="none" />
       </Campo>
 
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Campo rotulo="Como aparece no orçamento" style={{ flex: 1 }}>
-          <Entrada accessibilityLabel="Como aparece no orçamento" value={p.profissao} onChangeText={(t) => setPerfil({ profissao: t })} />
-        </Campo>
-        <Campo rotulo="Telefone" style={{ flex: 1 }}>
-          <Entrada accessibilityLabel="Telefone" value={p.telefone} onChangeText={(t) => setPerfil({ telefone: t })} keyboardType="phone-pad" />
-        </Campo>
-      </View>
+      <Campo rotulo="Como aparece no orçamento">
+        <Entrada accessibilityLabel="Como aparece no orçamento" value={p.profissao} onChangeText={(t) => setPerfil({ profissao: t })} />
+      </Campo>
+      <Campo rotulo="Telefone">
+        <Entrada accessibilityLabel="Telefone" value={p.telefone} onChangeText={(t) => setPerfil({ telefone: t })} keyboardType="phone-pad" />
+      </Campo>
 
       <Cartao style={{ gap: 10 }}>
         <H2>Suas profissões</H2>

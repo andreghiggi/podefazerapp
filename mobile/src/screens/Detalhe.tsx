@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import React from 'react';
-import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, TextProps, View } from 'react-native';
 import { Icone, Simbolo } from '../components/Icone';
 import { BarraFixa, Botao, BotaoIcone, Cartao, Exemplo, H1, H2, Tela, Txt, useAviso, useCores } from '../components/ui';
 import { DIA, data, numero, reais } from '../lib/format';
@@ -15,6 +15,11 @@ const CINZA = '#5E6268';
 const TINTA = '#1C1F23';
 const LINHA = '#E6E0D3';
 
+/** Texto do documento: nao cresce com a letra do celular, para a tabela ficar como no PDF. */
+function Letra(props: TextProps) {
+  return <Text allowFontScaling={false} {...props} />;
+}
+
 /** O papel do orçamento: fica branco nos dois temas, como o PDF. */
 function Papel({ o, p }: { o: Orcamento; p: Perfil }) {
   const serv = o.itens.filter((i) => i.tipo === 'servico');
@@ -26,40 +31,40 @@ function Papel({ o, p }: { o: Orcamento; p: Perfil }) {
   const linhas = (arr: Item[]) =>
     arr.map((it, i) => (
       <View key={i} style={{ flexDirection: 'row', paddingVertical: 7, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: LINHA, gap: 6 }}>
-        <Text style={[t(), { flex: 1 }]}>{it.nome}</Text>
-        <Text style={[t(), { width: 54, textAlign: 'right' }]}>{qtdUn(it)}</Text>
-        <Text style={[t(), { width: 68, textAlign: 'right', fontVariant: ['tabular-nums'] }]}>{reais(it.preco)}</Text>
-        <Text style={[t(), { width: 72, textAlign: 'right', fontVariant: ['tabular-nums'] }]}>{reais(it.qtd * it.preco)}</Text>
+        <Letra style={[t(), { flex: 1 }]}>{it.nome}</Letra>
+        <Letra style={[t(), { width: 40, textAlign: 'right' }]}>{qtdUn(it)}</Letra>
+        <Letra style={[t(), { width: 66, textAlign: 'right', fontVariant: ['tabular-nums'] }]}>{reais(it.preco)}</Letra>
+        <Letra style={[t(), { width: 72, textAlign: 'right', fontVariant: ['tabular-nums'] }]}>{reais(it.qtd * it.preco)}</Letra>
       </View>
     ));
-  const grupo = (nome: string) => <Text style={[t({ fontFamily: FONTE.sans700, fontSize: 11, letterSpacing: 0.4 }), { paddingTop: 12, paddingHorizontal: 6 }]}>{nome}</Text>;
+  const grupo = (nome: string) => <Letra style={[t({ fontFamily: FONTE.sans700, fontSize: 11, letterSpacing: 0.4 }), { paddingTop: 12, paddingHorizontal: 6 }]}>{nome}</Letra>;
 
   return (
     <View accessible accessibilityLabel="Orçamento como o cliente recebe" style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINHA, borderRadius: 4, padding: 16 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingBottom: 12, borderBottomWidth: 2, borderBottomColor: TINTA, flexWrap: 'wrap' }}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={{ fontFamily: FONTE.display800, fontSize: 16, lineHeight: 20, color: TINTA }}>{p.nome || 'Seu nome'}</Text>
-          <Text style={t({ color: CINZA })}>{p.profissao}</Text>
-          <Text style={t({ color: CINZA })}>{p.telefone}</Text>
+          <Letra style={{ fontFamily: FONTE.display800, fontSize: 16, lineHeight: 20, color: TINTA }}>{p.nome || 'Seu nome'}</Letra>
+          <Letra style={t({ color: CINZA })}>{p.profissao}</Letra>
+          <Letra style={t({ color: CINZA })}>{p.telefone}</Letra>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ fontFamily: FONTE.display800, fontSize: 16, letterSpacing: 0.5, color: TINTA }}>ORÇAMENTO</Text>
-          <Text style={t({ fontFamily: FONTE.sans700 })}>{'Nº ' + numero(o.num)}</Text>
-          <Text style={t({ color: CINZA })}>{'Emitido em ' + data(o.criadoEm)}</Text>
-          <Text style={t({ color: CINZA })}>{'Válido até ' + data(o.criadoEm + o.validade * DIA)}</Text>
+          <Letra style={{ fontFamily: FONTE.display800, fontSize: 16, letterSpacing: 0.5, color: TINTA }}>ORÇAMENTO</Letra>
+          <Letra style={t({ fontFamily: FONTE.sans700 })}>{'Nº ' + numero(o.num)}</Letra>
+          <Letra style={t({ color: CINZA })}>{'Emitido em ' + data(o.criadoEm)}</Letra>
+          <Letra style={t({ color: CINZA })}>{'Válido até ' + data(o.criadoEm + o.validade * DIA)}</Letra>
         </View>
       </View>
 
       <View style={{ paddingTop: 12, paddingBottom: 4 }}>
-        <Text style={rotulo}>Cliente</Text>
-        <Text style={t({ fontFamily: FONTE.sans600, fontSize: 13 })}>{o.cliente || '—'}</Text>
-        {o.tel ? <Text style={t({ color: CINZA })}>{o.tel}</Text> : null}
+        <Letra style={rotulo}>Cliente</Letra>
+        <Letra style={t({ fontFamily: FONTE.sans600, fontSize: 13 })}>{o.cliente || '—'}</Letra>
+        {o.tel ? <Letra style={t({ color: CINZA })}>{o.tel}</Letra> : null}
       </View>
 
       <View style={{ marginTop: 10 }}>
         <View style={{ flexDirection: 'row', backgroundColor: '#F3EFE6', paddingVertical: 6, paddingHorizontal: 6, gap: 6 }}>
-          {[['DESCRIÇÃO', undefined], ['QTD', 54], ['UNIT.', 68], ['TOTAL', 72]].map(([n, w], i) => (
-            <Text key={i} style={{ fontFamily: FONTE.sans600, fontSize: 10, letterSpacing: 0.6, color: CINZA, ...(w ? { width: w as number, textAlign: 'right' as const } : { flex: 1 }) }}>{n as string}</Text>
+          {[['DESCRIÇÃO', undefined], ['QTD', 40], ['UNIT.', 66], ['TOTAL', 72]].map(([n, w], i) => (
+            <Letra key={i} style={{ fontFamily: FONTE.sans600, fontSize: 10, letterSpacing: 0.6, color: CINZA, ...(w ? { width: w as number, textAlign: 'right' as const } : { flex: 1 }) }}>{n as string}</Letra>
           ))}
         </View>
         {serv.length ? <>{grupo('SERVIÇOS')}{linhas(serv)}</> : null}
@@ -70,29 +75,29 @@ function Papel({ o, p }: { o: Orcamento; p: Perfil }) {
         {o.desconto ? (
           <>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 }}>
-              <Text style={t({ color: CINZA })}>Subtotal</Text><Text style={t()}>{reais(subtotal(o))}</Text>
+              <Letra style={t({ color: CINZA })}>Subtotal</Letra><Letra style={t()}>{reais(subtotal(o))}</Letra>
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 }}>
-              <Text style={t({ color: CINZA })}>Desconto</Text><Text style={t()}>{'− ' + reais(o.desconto)}</Text>
+              <Letra style={t({ color: CINZA })}>Desconto</Letra><Letra style={t()}>{'− ' + reais(o.desconto)}</Letra>
             </View>
           </>
         ) : null}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#FFF1C7', borderRadius: RAIO.sm, padding: 8, marginTop: 4 }}>
-          <Text style={t({ fontFamily: FONTE.sans700 })}>TOTAL</Text>
-          <Text style={{ fontFamily: FONTE.display800, fontSize: 17, color: TINTA, fontVariant: ['tabular-nums'] }}>{reais(total(o))}</Text>
+          <Letra style={t({ fontFamily: FONTE.sans700 })}>TOTAL</Letra>
+          <Letra style={{ fontFamily: FONTE.display800, fontSize: 17, color: TINTA, fontVariant: ['tabular-nums'] }}>{reais(total(o))}</Letra>
         </View>
       </View>
 
       {cond ? (
         <View style={{ marginTop: 16 }}>
-          <Text style={rotulo}>Condições</Text>
-          <Text style={t()}>{cond}</Text>
+          <Letra style={rotulo}>Condições</Letra>
+          <Letra style={t()}>{cond}</Letra>
         </View>
       ) : null}
 
       <View style={{ marginTop: 18, paddingTop: 10, borderTopWidth: 1, borderTopColor: LINHA, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
         <Simbolo size={14} />
-        <Text style={t({ fontSize: 11, color: CINZA })}>Feito com <Text style={{ fontFamily: FONTE.sans700, color: TINTA }}>Pode Fazer</Text> · podefazer.com.br</Text>
+        <Letra style={t({ fontSize: 11, color: CINZA })}>Feito com <Letra style={{ fontFamily: FONTE.sans700, color: TINTA }}>Pode Fazer</Letra> · podefazer.com.br</Letra>
       </View>
     </View>
   );

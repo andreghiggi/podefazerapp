@@ -72,7 +72,7 @@ export function Editor({ db, mudar, rascunho, setRascunho, editando, cancelar, g
     const dica = s && s.preco !== it.preco;
     return (
       <View key={i + it.nome} style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.linha, gap: 8 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <Txt forte style={{ flex: 1 }}>{it.nome}</Txt>
           <View style={{ opacity: podeExcluirItem(salvo, it) ? 1 : 0.35 }}>
             <BotaoIcone icone="lixo" size={20} rotulo={'Excluir ' + it.nome} onPress={() => tirarItem(i)} />
@@ -129,14 +129,12 @@ export function Editor({ db, mudar, rascunho, setRascunho, editando, cancelar, g
 
         {travado ? <Nota>{'Orçamento ' + ROTULO[salvo!.status].toLowerCase() + ': os itens dele não podem ser excluídos. Para excluir, mude a situação para Esperando.'}</Nota> : null}
 
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Campo rotulo="Cliente" style={{ flex: 1.4 }}>
-            <Entrada accessibilityLabel="Cliente" value={r.cliente} onChangeText={(t) => setRascunho((x) => ({ ...x, cliente: t }))} placeholder="Nome do cliente" autoComplete="off" />
-          </Campo>
-          <Campo rotulo="WhatsApp" style={{ flex: 1 }}>
-            <Entrada accessibilityLabel="WhatsApp" value={r.tel} onChangeText={(t) => setRascunho((x) => ({ ...x, tel: t }))} placeholder="(00) 00000-0000" keyboardType="phone-pad" />
-          </Campo>
-        </View>
+        <Campo rotulo="Cliente">
+          <Entrada accessibilityLabel="Cliente" value={r.cliente} onChangeText={(t) => setRascunho((x) => ({ ...x, cliente: t }))} placeholder="Nome do cliente" autoComplete="off" />
+        </Campo>
+        <Campo rotulo="WhatsApp">
+          <Entrada accessibilityLabel="WhatsApp" value={r.tel} onChangeText={(t) => setRascunho((x) => ({ ...x, tel: t }))} placeholder="(00) 00000-0000" keyboardType="phone-pad" />
+        </Campo>
 
         <Cartao style={{ paddingTop: 4, paddingBottom: 12 }}>
           <H2 style={{ paddingTop: 10, paddingBottom: 6 }}>Serviços</H2>
@@ -158,22 +156,22 @@ export function Editor({ db, mudar, rascunho, setRascunho, editando, cancelar, g
         <Cartao style={{ paddingTop: 4, paddingBottom: 12 }}>
           <H2 style={{ paddingTop: 10, paddingBottom: 6 }}>Materiais</H2>
           {mat.length ? mat.map(linhaItem) : <Txt suave style={{ fontSize: 13, paddingTop: 14, paddingBottom: 6 }}>Opcional. Coloque o material se for você que vai comprar.</Txt>}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 12 }}>
-            <Entrada value={matNome} onChangeText={setMatNome} placeholder="Material" accessibilityLabel="Nome do material" onSubmitEditing={addMaterial} style={{ flex: 1, minWidth: 140, minHeight: 42, paddingHorizontal: 10, fontSize: 14 }} />
-            <Entrada value={matQtd} onChangeText={setMatQtd} keyboardType="number-pad" accessibilityLabel="Quantidade" style={{ width: 64, minHeight: 42, paddingHorizontal: 10, fontSize: 14 }} />
-            <Entrada value={matPreco} onChangeText={setMatPreco} keyboardType="decimal-pad" placeholder="R$ 0,00" accessibilityLabel="Preço unitário" onSubmitEditing={addMaterial} style={{ width: 96, minHeight: 42, paddingHorizontal: 10, fontSize: 14 }} />
+          <View style={{ gap: 8, paddingTop: 12 }}>
+            <Entrada value={matNome} onChangeText={setMatNome} placeholder="Material" accessibilityLabel="Nome do material" onSubmitEditing={addMaterial} style={{ minHeight: 42, paddingHorizontal: 10, fontSize: 14 }} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Entrada value={matQtd} onChangeText={setMatQtd} keyboardType="number-pad" accessibilityLabel="Quantidade" style={{ width: 80, minHeight: 42, paddingHorizontal: 10, fontSize: 14, textAlign: 'center' }} />
+              <Entrada value={matPreco} onChangeText={setMatPreco} keyboardType="decimal-pad" placeholder="Preço R$ 0,00" accessibilityLabel="Preço unitário" onSubmitEditing={addMaterial} style={{ flex: 1, minHeight: 42, paddingHorizontal: 10, fontSize: 14 }} />
+            </View>
           </View>
           <Botao variante="tracejado" icone="mais" largura style={{ marginTop: 8 }} onPress={addMaterial}>Adicionar material</Botao>
         </Cartao>
 
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Campo rotulo="Desconto (R$)" style={{ flex: 1 }}>
-            <EntradaDinheiro centavos={r.desconto || 0} rotulo="Desconto" onChange={(d) => setRascunho((x) => ({ ...x, desconto: d }))} />
-          </Campo>
-          <Campo rotulo="Vale por (dias)" style={{ flex: 1 }}>
-            <EntradaInteiro valor={r.validade} rotulo="Vale por (dias)" onChange={(n) => setRascunho((x) => ({ ...x, validade: n }))} />
-          </Campo>
-        </View>
+        <Campo rotulo="Desconto (R$)">
+          <EntradaDinheiro centavos={r.desconto || 0} rotulo="Desconto" onChange={(d) => setRascunho((x) => ({ ...x, desconto: d }))} />
+        </Campo>
+        <Campo rotulo="Vale por (dias)">
+          <EntradaInteiro valor={r.validade} rotulo="Vale por (dias)" onChange={(n) => setRascunho((x) => ({ ...x, validade: n }))} />
+        </Campo>
 
         <Campo rotulo="Condições">
           <Entrada accessibilityLabel="Condições" multiline value={r.condicoes != null ? r.condicoes : db.perfil.condicoes} onChangeText={(t) => setRascunho((x) => ({ ...x, condicoes: t }))} />

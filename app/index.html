@@ -90,6 +90,7 @@ button { cursor: pointer; }
 
 .cartao { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio-md); padding: 14px 16px; }
 .resumo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.resumo > div { display: flex; flex-direction: column; justify-content: space-between; }
 .resumo strong { display: block; font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 30px; }
 
 .filtros { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
@@ -116,7 +117,7 @@ button { cursor: pointer; }
 .campo label { font-size: 13px; font-weight: 600; color: var(--ink-suave); }
 .entrada { min-height: var(--alvo); width: 100%; padding: 0 14px; border: 1px solid var(--linha-forte); border-radius: var(--raio-sm); background: var(--superficie); font-size: 16px; }
 textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-height: 1.45; }
-.grade-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grade-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
 .secao { display: flex; flex-direction: column; gap: 0; padding-top: 4px; padding-bottom: 12px; }
 .secao h2 { padding: 10px 0 6px; }
@@ -144,6 +145,8 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
 .novo-material { display: grid; grid-template-columns: minmax(0, 1fr) 64px 96px; gap: 8px; padding-top: 12px; }
 .novo-material input { min-height: 46px; padding: 0 10px; border: 1px solid var(--linha-forte); border-radius: var(--raio-sm); background: var(--superficie); font-size: 15px; width: 100%; }
 .novo-material .btn { grid-column: 1 / -1; }
+.novo-material.material { grid-template-columns: 80px minmax(0, 1fr); }
+.novo-material.material #mat-nome { grid-column: 1 / -1; }
 
 .barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--superficie); border-top: 1px solid var(--linha);
   padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
@@ -394,12 +397,12 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; line-
     r.itens.forEach(function (it, i) { (it.tipo === "servico" ? serv : mat).push(linhaItem(it, i)); });
     return '<header class="titulo-tela"><button class="icone-btn" data-acao="cancelar" aria-label="Voltar">' + ico(I.voltar) + "</button><div><h1 style=\"font-size:22px;line-height:26px\">" + (editando ? "Editar orçamento" : "Novo orçamento") + '</h1><span class="peq suave">Nº ' + numero(r.num) + " · " + data(r.criadoEm) + "</span></div></header>" +
       (editando && orcSalvo(r.id).status !== "esperando" ? '<p class="nota">Orçamento ' + ROTULO[orcSalvo(r.id).status].toLowerCase() + ": os itens dele não podem ser excluídos. Para excluir, mude a situação para Esperando.</p>" : "") +
-      '<div class="grade-2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div class="campo"><label for="cliente">Cliente</label><input class="entrada" id="cliente" data-campo="cliente" autocomplete="off" placeholder="Nome do cliente" value="' + esc(r.cliente) + '"></div>' +
+      '<div class="grade-2"><div class="campo"><label for="cliente">Cliente</label><input class="entrada" id="cliente" data-campo="cliente" autocomplete="off" placeholder="Nome do cliente" value="' + esc(r.cliente) + '"></div>' +
       '<div class="campo"><label for="tel">WhatsApp</label><input class="entrada" id="tel" data-campo="tel" inputmode="tel" placeholder="(00) 00000-0000" value="' + esc(r.tel) + '"></div></div>' +
       '<section class="cartao secao"><h2>Serviços</h2>' + (serv.length ? serv.join("") : '<p class="vazio">Escolha os serviços da sua lista. O preço já vem preenchido.</p>') +
       '<button class="btn btn-tracejado" style="margin-top:12px" data-acao="abrir-folha">' + ico(I.mais, 20) + "Adicionar serviço</button>" + '<button class="btn btn-tracejado" style="margin-top:8px" data-acao="abrir-criar">' + ico(I.mais, 20) + "Criar serviço novo</button>" + (ui.criando ? '<div class="novo-material" style="grid-template-columns:minmax(0,1fr) 104px"><input id="ed-nome" placeholder="Nome do serviço" aria-label="Nome do serviço novo"><input id="ed-preco" inputmode="decimal" placeholder="R$ 0,00" aria-label="Preço do serviço novo"><button class="btn btn-principal" data-acao="criar-serv-tela">Criar e colocar no orçamento</button></div>' : "") + "</section>" +
       '<section class="cartao secao"><h2>Materiais</h2>' + (mat.length ? mat.join("") : '<p class="vazio">Opcional. Coloque o material se for você que vai comprar.</p>') +
-      '<div class="novo-material"><input id="mat-nome" placeholder="Material" aria-label="Nome do material"><input id="mat-qtd" inputmode="numeric" value="1" aria-label="Quantidade"><input id="mat-preco" inputmode="decimal" placeholder="R$ 0,00" aria-label="Preço unitário"><button class="btn btn-tracejado" data-acao="add-material">' + ico(I.mais, 20) + "Adicionar material</button></div></section>" +
+      '<div class="novo-material material"><input id="mat-nome" placeholder="Material" aria-label="Nome do material"><input id="mat-qtd" inputmode="numeric" value="1" aria-label="Quantidade"><input id="mat-preco" inputmode="decimal" placeholder="R$ 0,00" aria-label="Preço unitário"><button class="btn btn-tracejado" data-acao="add-material">' + ico(I.mais, 20) + "Adicionar material</button></div></section>" +
       '<div class="grade-2"><div class="campo"><label for="desconto">Desconto (R$)</label><input class="entrada num" id="desconto" data-campo="desconto" inputmode="decimal" value="' + semRS(r.desconto || 0) + '"></div>' +
       '<div class="campo"><label for="validade">Vale por (dias)</label><input class="entrada num" id="validade" data-campo="validade" inputmode="numeric" value="' + r.validade + '"></div></div>' +
       '<div class="campo"><label for="condicoes">Condições</label><textarea class="entrada" id="condicoes" data-campo="condicoes">' + esc(r.condicoes != null ? r.condicoes : db.perfil.condicoes) + "</textarea></div>" +

@@ -80,14 +80,12 @@ export function BoasVindas({ perfil, escolha, outra, setEscolha, setOutra, prime
         <Botao variante="contorno" largura onPress={google} desativado={entrando}>{entrando ? 'Abrindo o Google…' : 'Entrar com Google'}</Botao>
       ) : null}
       {perfil.email ? <Txt peq suave>{'Conta: ' + perfil.email}</Txt> : null}
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Campo rotulo="Seu nome ou da empresa" style={{ flex: 1 }}>
-          <Entrada accessibilityLabel="Seu nome ou da empresa" value={perfil.nome} onChangeText={(t) => setPerfil({ nome: t })} />
-        </Campo>
-        <Campo rotulo="Telefone" style={{ flex: 1 }}>
-          <Entrada accessibilityLabel="Telefone" value={perfil.telefone} onChangeText={(t) => setPerfil({ telefone: t })} keyboardType="phone-pad" />
-        </Campo>
-      </View>
+      <Campo rotulo="Seu nome ou da empresa">
+        <Entrada accessibilityLabel="Seu nome ou da empresa" value={perfil.nome} onChangeText={(t) => setPerfil({ nome: t })} />
+      </Campo>
+      <Campo rotulo="Telefone">
+        <Entrada accessibilityLabel="Telefone" value={perfil.telefone} onChangeText={(t) => setPerfil({ telefone: t })} keyboardType="phone-pad" />
+      </Campo>
       <View style={{ gap: 6 }}>
         <H1>Qual é o seu serviço?</H1>
         <Txt suave>Escolha um ou mais. O app já traz os serviços mais comuns da sua área com preços sugeridos para você ajustar.</Txt>
