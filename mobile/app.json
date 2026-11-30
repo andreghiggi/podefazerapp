@@ -14,7 +14,14 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "br.com.podefazer.app"
+      "bundleIdentifier": "br.com.podefazer.app",
+      "buildNumber": "1",
+      "icon": "./assets/icon-ios-1024.png",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "pt_BR",
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "br.com.podefazer.app",
@@ -35,6 +42,12 @@
       "expo-sharing",
       "./plugins/withReleaseSigning",
       "./plugins/withCmakeVersion"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "79f3d473-bccc-498e-995f-655244ecc3af"
+      }
+    },
+    "owner": "andrehiggis-team"
   }
 }
